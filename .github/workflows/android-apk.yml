@@ -15,7 +15,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -25,12 +25,22 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Check Gradle projects
+      - name: Inspect project structure
         run: |
           echo "PROJECT FILES:"
-          find . -maxdepth 4 -type f
-          echo "GRADLE PROJECTS:"
-          gradle projects
+          find . -maxdepth 8 -type f | sort
+          echo "ROOT SETTINGS:"
+          cat settings.gradle.kts
+          echo "ROOT BUILD:"
+          cat build.gradle.kts
+          echo "APP BUILD:"
+          cat app/build.gradle.kts
+
+      - name: Check Gradle projects
+        run: gradle --no-daemon projects
+
+      - name: Check Android tasks
+        run: gradle --no-daemon :app:tasks --all
 
       - name: Build debug APK
         run: gradle --no-daemon :app:assembleDebug
